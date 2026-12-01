@@ -321,7 +321,7 @@ const handleRejectPermit = async (
 
 
     return(
-   <div className="w-full min-w-0 space-y-4 px-0 py-2 sm:px-4 lg:space-y-6 lg:px-8">
+    <div className="w-full min-w-0 space-y-4 sm:space-y-5 lg:space-y-6 p-4">
 
 
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

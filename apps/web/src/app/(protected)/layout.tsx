@@ -69,7 +69,7 @@ function ProtectedLayoutContent({
           id="main-content"
           className="
             relative
-            min-h-0 flex-1
+            min-h-0 min-w-0 flex-1
             overflow-x-hidden
             overflow-y-auto
             overscroll-y-contain
@@ -79,11 +79,12 @@ function ProtectedLayoutContent({
         >
           <div
             className="
-              mx-auto
-              w-full max-w-[1600px]
-              px-4 py-6
-              sm:px-6
-              lg:px-8 lg:py-8
+              w-full min-w-0 max-w-none
+              px-4 py-5
+              sm:px-5 sm:py-6
+              lg:px-6
+              xl:px-8
+              2xl:px-8
             "
           >
             {children}
