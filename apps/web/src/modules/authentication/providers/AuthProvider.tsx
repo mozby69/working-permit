@@ -87,6 +87,10 @@ export function AuthProvider({
                 router.replace("/workingPermit");
                 return;
             }
+             if (roles.includes("USER")) {
+                router.replace("/workingPermit");
+                return;
+            }
 
             router.replace("/");
         },

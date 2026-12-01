@@ -50,8 +50,8 @@ function ProtectedLayoutContent({
 
           ${
             collapsed
-              ? "lg:ml-[72px]"
-              : "lg:ml-[224px]"
+              ? "lg:ml-18"
+              : "lg:ml-56"
           }
         `}
       >

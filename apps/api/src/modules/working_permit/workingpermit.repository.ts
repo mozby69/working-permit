@@ -176,6 +176,13 @@ export async function displayWorkingPermit(params: QueryParamWP) {
     visible.push({});
   }
 
+  if (roles.includes("USER")) {
+  visible.push({
+    createdById: userId,
+  });
+}
+
+
   visible.push({
   createdById: userId,
 });
