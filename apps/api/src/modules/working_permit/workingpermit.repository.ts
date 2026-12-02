@@ -20,7 +20,24 @@ export async function addRequestRepo(
   return prisma.$transaction(async (tx) => {
     const from = await tx.departmentBranches.findFirst({
       where: { id: data.fromId, isBranch: false },
-      select: { id: true, checkerId: true, checker: { select: { name: true, isActive: true } } },
+      select: { 
+        id: true,
+        checkerId: true,
+        checker: { 
+          select: { 
+            name: true,
+            isActive: true 
+            } 
+          },
+        checkerId2: true,
+          checker2: {
+            select: {
+              id: true,
+              name: true,
+              isActive: true,
+            },
+          },
+        },
     });
     const branch = await tx.departmentBranches.findUnique({
       where: { id: data.branchDepartmentId },
@@ -188,9 +205,33 @@ export async function displayWorkingPermit(params: QueryParamWP) {
 });
 
 
+  // if (roles.includes("CHECKER")) {
+  //   visible.push({ ApprovalTable: { some: { role: "CHECKER", approverId: userId } } });
+  // }
   if (roles.includes("CHECKER")) {
-    visible.push({ ApprovalTable: { some: { role: "CHECKER", approverId: userId } } });
-  }
+  visible.push({
+    OR: [
+      {
+        fromDepartment: {
+          is: {
+            OR: [
+              { checkerId: userId },
+              { checkerId2: userId },
+            ],
+          },
+        },
+      },
+      {
+        ApprovalTable: {
+          some: {
+            role: "CHECKER",
+            approverId: userId,
+          },
+        },
+      },
+    ],
+  });
+}
 
   if (roles.includes("FIRST_APPROVER")) {
     visible.push({
@@ -314,7 +355,7 @@ export async function displayWorkingPermit(params: QueryParamWP) {
             },
           },
         },
-        fromDepartment: { select: { id: true, entityName: true, checkerId: true } },
+        fromDepartment: { select: { id: true, entityName: true, checkerId: true, checkerId2:true } },
         branchDepartment: { select: { id: true, entityName: true } },
         ApprovalTable: {
           select: {

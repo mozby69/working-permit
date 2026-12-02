@@ -71,6 +71,12 @@ export async function approveWorkingPermitRepo(
             sequence: "asc",
           },
         },
+          fromDepartment: {
+          select: {
+            checkerId: true,
+            checkerId2: true,
+          },
+        },
       },
     });
 
@@ -98,10 +104,22 @@ export async function approveWorkingPermitRepo(
       (row) => row.sequence < sequence
     );
 
+
+    const isAuthorized =
+    stage === "CHECKER"
+      ? (
+          permit.fromDepartment.checkerId === userId ||
+          permit.fromDepartment.checkerId2 === userId
+        )
+      : current?.approverId === userId;
+
+
+
     // Validate the assigned approver and sequence
     if (
       !current ||
-      current.approverId !== userId ||
+      //current.approverId !== userId ||
+      !isAuthorized ||
       current.status !== WorkingPermitStatus.PENDING ||
       current.approvedAt !== null ||
       previous.length !== sequence - 1 ||
@@ -119,16 +137,24 @@ export async function approveWorkingPermitRepo(
     const now = new Date();
 
     // Update this approver's status
-    const saved = await tx.approvalTable.updateMany({
+      const saved = await tx.approvalTable.updateMany({
       where: {
         id: current.id,
         workingPermitId,
-        approverId: userId,
+        sequence,
+        role: stage,
+
+        ...(stage !== "CHECKER" && {
+          approverId: userId,
+        }),
+
         status: WorkingPermitStatus.PENDING,
         approvedAt: null,
+        rejectedAt: null,
       },
 
       data: {
+        approverId: userId,
         status: WorkingPermitStatus.APPROVED,
         approvedAt: now,
       },

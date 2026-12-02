@@ -95,8 +95,17 @@ export async function getWorkingPermitService(params: QueryParamWP) {
       item.approvedAt === null
   );
 
-    const canApproveChecker = params.roles.includes("CHECKER") &&
-      checker?.approverId === params.userId && readyForApproval("CHECKER");
+      const isAssignedChecker =
+      permit.fromDepartment.checkerId === params.userId ||
+      permit.fromDepartment.checkerId2 === params.userId;
+
+      const canApproveChecker =
+        params.roles.includes("CHECKER") &&
+        isAssignedChecker &&
+        readyForApproval("CHECKER");
+
+    // const canApproveChecker = params.roles.includes("CHECKER") &&
+    //   checker?.approverId === params.userId && readyForApproval("CHECKER");
 
     const canApproveFirstApprover = params.roles.includes("FIRST_APPROVER") &&
       first?.approverId === params.userId && readyForApproval("FIRST_APPROVER");

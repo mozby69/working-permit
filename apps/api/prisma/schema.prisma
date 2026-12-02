@@ -45,6 +45,7 @@ model User {
 
   roles                    UserRole[]
   departmentBranches       DepartmentBranches[]   @relation("DepartmentChecker")
+  departmentChecker2       DepartmentBranches[]   @relation("DepartmentChecker2")
   firstApproverAssignments WorkerList[]           @relation("FirstApprover")
   finalApproverAssignments WorkerList[]           @relation("FinalApprover")
   createdWorkingPermits    WorkingPermit[]        @relation("WorkingPermitCreator")
@@ -173,8 +174,9 @@ model DepartmentBranches {
   workingPermitsBranch WorkingPermit[] @relation("WorkingPermitBranch")
 
   checkerId Int? @map("checker_id")
-
   checker User? @relation("DepartmentChecker", fields: [checkerId], references: [id], onDelete: SetNull)
+  checkerId2 Int? @map("checker_id_2")
+  checker2 User? @relation("DepartmentChecker2",fields: [checkerId2],references: [id],onDelete: SetNull)
 
   isBranch Boolean @default(true)
 
