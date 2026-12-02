@@ -28,8 +28,8 @@ export type DepartmentBranch = {
   checkerId: number | null;
   checker: DepartmentChecker | null;
 
-  checkerId2: number | null;
-  checker2: DepartmentChecker | null;
+  checkerId2?: number | null;
+  checker2?: DepartmentChecker | null;
 
   createdAt?: string;
 };
