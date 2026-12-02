@@ -441,6 +441,12 @@ export async function updateWorkingPermitRepo(
         status: true,
         requestLevel: true,
 
+         fromDepartment: {
+          select: {
+            checkerId: true,
+          },
+        },
+
         attachments: {
           select: {
             id: true,
@@ -450,6 +456,7 @@ export async function updateWorkingPermitRepo(
 
         ApprovalTable: {
           select: {
+            status:true,
             approvedAt: true,
           },
         },
@@ -460,18 +467,33 @@ export async function updateWorkingPermitRepo(
       return { outcome: "NOT_FOUND" as const };
     }
 
-    // if (permit.createdById !== userId) {
-    //   return { outcome: "FORBIDDEN" as const };
-    // }
+   // ==========================================
+      // VALIDATE EDIT PERMISSION
+      // ==========================================
 
-    if (
-      permit.status !== WorkingPermitStatus.PENDING ||
-      permit.ApprovalTable.some(
-        (approval) => approval.approvedAt !== null
-      )
-    ) {
-      return { outcome: "LOCKED" as const };
-    }
+      const isCreator = permit.createdById === userId;
+
+      const isAssignedChecker =
+        permit.fromDepartment.checkerId === userId;
+
+      if (!isCreator && !isAssignedChecker) {
+        return { outcome: "FORBIDDEN" as const };
+      }
+
+      // ==========================================
+      // VALIDATE PERMIT STATUS
+      // ==========================================
+
+      if (
+        permit.status !== WorkingPermitStatus.PENDING ||
+        permit.ApprovalTable.some(
+          (approval) =>
+            approval.status !== WorkingPermitStatus.PENDING ||
+            approval.approvedAt !== null
+        )
+      ) {
+        return { outcome: "LOCKED" as const };
+      }
 
     // Validate selected attachments belong to this permit.
     const removalIds = new Set(removedAttachmentIds);
@@ -555,29 +577,45 @@ export async function updateWorkingPermitRepo(
     }
 
     // Guard against approval changes during editing.
-    const changed = await tx.workingPermit.updateMany({
-      where: {
-        id,
-        //createdById: userId,
-        status: WorkingPermitStatus.PENDING,
-        ApprovalTable: {
-          every: {
-            approvedAt: null,
+        const changed = await tx.workingPermit.updateMany({
+        where: {
+          id,
+
+          // Creator OR assigned department Checker
+          OR: [
+            {
+              createdById: userId,
+            },
+            {
+              fromDepartment: {
+                is: {
+                  checkerId: userId,
+                },
+              },
+            },
+          ],
+
+          status: WorkingPermitStatus.PENDING,
+
+          ApprovalTable: {
+            every: {
+              status: WorkingPermitStatus.PENDING,
+              approvedAt: null,
+            },
           },
         },
-      },
-      data: {
-        requestToId: data.requestToId,
-        fromId: data.fromId,
-        branchDepartmentId: data.branchDepartmentId,
-        requestLevel: data.requestLevel,
-        requestFor: data.requestFor,
-        requestedBy: data.requestedBy,
-        checkedBy: department.checker.name,
 
-        requestTypeId: data.requestTypeId ?? null,
-      },
-    });
+        data: {
+          requestToId: data.requestToId,
+          fromId: data.fromId,
+          branchDepartmentId: data.branchDepartmentId,
+          requestLevel: data.requestLevel,
+          requestFor: data.requestFor,
+          requestedBy: data.requestedBy,
+          checkedBy: department.checker.name,
+          requestTypeId: data.requestTypeId ?? null,
+        },
+      });
 
     if (changed.count !== 1) {
       return { outcome: "LOCKED" as const };
