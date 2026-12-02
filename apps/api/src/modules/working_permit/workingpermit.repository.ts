@@ -460,9 +460,9 @@ export async function updateWorkingPermitRepo(
       return { outcome: "NOT_FOUND" as const };
     }
 
-    if (permit.createdById !== userId) {
-      return { outcome: "FORBIDDEN" as const };
-    }
+    // if (permit.createdById !== userId) {
+    //   return { outcome: "FORBIDDEN" as const };
+    // }
 
     if (
       permit.status !== WorkingPermitStatus.PENDING ||
@@ -558,7 +558,7 @@ export async function updateWorkingPermitRepo(
     const changed = await tx.workingPermit.updateMany({
       where: {
         id,
-        createdById: userId,
+        //createdById: userId,
         status: WorkingPermitStatus.PENDING,
         ApprovalTable: {
           every: {

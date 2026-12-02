@@ -76,13 +76,24 @@ export async function getWorkingPermitService(params: QueryParamWP) {
     );
 
 
+    // const canEdit =
+    //   permit.createdById === params.userId &&
+    //   permit.status === "PENDING" &&
+    //   approvals.every(
+    //     (item) => item.status === "PENDING" &&
+    //               item.approvedAt === null
+    //   );
     const canEdit =
-      permit.createdById === params.userId &&
-      permit.status === "PENDING" &&
-      approvals.every(
-        (item) => item.status === "PENDING" &&
-                  item.approvedAt === null
-      );
+  (
+    permit.createdById === params.userId ||
+    permit.fromDepartment.checkerId === params.userId
+  ) &&
+  permit.status === "PENDING" &&
+  approvals.every(
+    (item) =>
+      item.status === "PENDING" &&
+      item.approvedAt === null
+  );
 
     const canApproveChecker = params.roles.includes("CHECKER") &&
       checker?.approverId === params.userId && readyForApproval("CHECKER");

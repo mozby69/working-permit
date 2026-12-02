@@ -14,7 +14,7 @@ router.use(authenticate);
 
 router.post(
   "/add-working-permit",
-  authorize({ roles: ["COORDINATOR", "CHECKER","USER"] }),
+  authorize({ roles: ["COORDINATOR", "CHECKER","USER","TROUBLESHOOTER"] }),
   uploadWorkingPermitAttachment.array("attachments", 5),
   workingController.createRequestController
 );
@@ -56,7 +56,7 @@ router.get("/get-request-type",workingController.getAllRequestTypesController);
 router.post(
   "/check-duplicate",
   authorize({
-    roles: ["COORDINATOR", "CHECKER","USER"],
+    roles: ["COORDINATOR", "CHECKER","USER","TROUBLESHOOTER"],
   }),
   workingController.checkDuplicateWorkingPermitController
 );
