@@ -26,7 +26,7 @@ export default function WorkingPermitView(){
     const [isAddOpen, setIsAddOpen] = useState(false);
     const [isModalOpen2, setIsModalOpen2] = useState(false);
     const [userPage, setUserPage] = useState(1);
-    const [userLimit] = useState(3);
+    const [userLimit] = useState(8);
     const [userSearch, setUserSearch] = useState("");
     const debouncedSearch = useDebounce(userSearch, 500);
     const [editingPermit, setEditingPermit] = useState<WorkingPermitResponse | null>(null);

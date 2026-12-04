@@ -532,6 +532,12 @@ if (remarks.length < 5 || remarks.length > 500) {
         id: true,
         requestLevel: true,
         status: true,
+        fromDepartment: {
+            select: {
+              checkerId: true,
+              checkerId2: true,
+            },
+          },
         ApprovalTable: {
           select: {
             id: true,
@@ -574,7 +580,16 @@ if (remarks.length < 5 || remarks.length > 500) {
       );
     }
 
-    if (current.approverId !== userId) {
+      const isAssignedChecker =
+      permit.fromDepartment.checkerId === userId ||
+      permit.fromDepartment.checkerId2 === userId;
+
+    const isAuthorized =
+      stage === "CHECKER"
+        ? isAssignedChecker
+        : current.approverId === userId;
+
+    if (!isAuthorized) {
       throw new Error(
         "You are not assigned to reject this approval stage."
       );
@@ -626,21 +641,32 @@ if (remarks.length < 5 || remarks.length > 500) {
     }
 
     // Reject only the current approval stage.
- const stageUpdate = await tx.approvalTable.updateMany({
-  where: {
-    id: current.id,
-    workingPermitId,
-    sequence,
-    role: stage,
-    approverId: userId,
-    status: WorkingPermitStatus.PENDING,
-  },
-  data: {
-    status: WorkingPermitStatus.REJECTED,
-    rejectedAt: now,
-    rejectRemarks: remarks,
-  },
-});
+    // ==========================================
+    // REJECT CURRENT APPROVAL STAGE
+    // ==========================================
+
+    const stageUpdate = await tx.approvalTable.updateMany({
+      where: {
+        id: current.id,
+        workingPermitId,
+        sequence,
+        role: stage,
+        ...(stage !== "CHECKER" && {
+          approverId: userId,
+        }),
+
+        status: WorkingPermitStatus.PENDING,
+        approvedAt: null,
+        rejectedAt: null,
+      },
+
+      data: {
+        approverId: userId,
+        status: WorkingPermitStatus.REJECTED,
+        rejectedAt: now,
+        rejectRemarks: remarks,
+      },
+    });
 
     if (stageUpdate.count !== 1) {
       throw new Error(
@@ -657,3 +683,4 @@ if (remarks.length < 5 || remarks.length > 500) {
     };
   });
 }
+
