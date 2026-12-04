@@ -23,12 +23,7 @@ export const navigation: NavigationItem[] = [
         icon: ClipboardList,
         roles: ["ADMIN"],
     },
-    {
-        title: "Users",
-        href: ROUTES.UNAUTHORIZED, // temporary
-        icon: Users,
-        roles: ["USER"],
-    },
+    
     {
         title: "Settings",
         href: ROUTES.UNAUTHORIZED, // temporary
