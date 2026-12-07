@@ -6,7 +6,11 @@ import DataTable from "@/components/common/Datatable/Datatable";
 import { TableColumn } from "@/components/common/Table";
 import WorkingPermitStatusBadge from "@/modules/workingPermit/components/ui/workingPermitStatusBadge";
 import { useGetWorkingPermit, useWorkerList } from "@/modules/workingPermit/hooks/useWorkingPermit";
-import { CalendarDays, X } from "lucide-react";
+import {  CalendarDays,  X } from "lucide-react";
+import TableRowActions from "@/components/common/TableAction/DropdownAction";
+import Modal from "@/components/common/ModalHeader";
+import ViewWorkingPermit from "@/modules/workingPermit/components/modal/ViewWorkingPermit";
+import { formatDate } from "@/utils/format-date";
 
 
 export default function ViewAllPermit(){
@@ -16,9 +20,10 @@ export default function ViewAllPermit(){
     const debouncedSearch = useDebounce(userSearch, 500);
     const [selectedWorkerId, setSelectedWorkerId] = useState<number | null>(null);
     const [selectedDate, setSelectedDate] = useState("");
-
-
+    const [selectedPermit, setSelectedPermit] = useState<WorkingPermitResponse | null>(null);
+    const [isModalOpen2, setIsModalOpen2] = useState(false);
     const [showDateFilter, setShowDateFilter] = useState(false);
+    const [editingPermit, setEditingPermit] = useState<WorkingPermitResponse | null>(null);
 
         const {
           data: workers = [],
@@ -52,6 +57,16 @@ export default function ViewAllPermit(){
             </span>
           ),
         },
+        {
+          key: "date",
+          header: "Date",
+          render: (row) => (
+            <span className="font-semibold text-[#26342F] inline-block whitespace-nowrap capitalize">
+              {formatDate(row.date)}
+            </span>
+          ),
+        },
+        
          {
           key: "requestTo",
           header: "Request To",
@@ -157,6 +172,34 @@ export default function ViewAllPermit(){
             <WorkingPermitStatusBadge status={row.status} />
           ),
         },
+
+            {
+          key: "actions",
+          header: "Actions",
+
+          render: (row) => {
+
+
+            return (
+              <TableRowActions<WorkingPermitResponse>
+                item={row}
+                viewLabel="View Request"
+                onView={(permit) => {
+                  setSelectedPermit(permit);
+                  setIsModalOpen2(true);
+                }}
+                editLabel="Edit Request"
+                onEdit={
+                  row.canEdit
+                    ? (permit) => setEditingPermit(permit)
+                    : undefined
+                }
+            
+              />
+            );
+          },
+        }
+
 
  
 
@@ -333,6 +376,29 @@ export default function ViewAllPermit(){
                       isLoading={isPending || isFetching}
                     />
                   </div>
+
+
+
+                        <Modal
+                          isOpen={isModalOpen2 && selectedPermit !== null}
+                          onClose={() => {
+                            setIsModalOpen2(false);
+                            setSelectedPermit(null);
+                          }}
+                          title="Working Permit Details"
+                          size="xl"
+                        >
+                          {selectedPermit && (
+                            <ViewWorkingPermit
+                              permit={selectedPermit}
+                              onCancel={() => {
+                                setIsModalOpen2(false);
+                                setSelectedPermit(null);
+                              }}
+                              //canApprove={selectedPermit.canApproveChecker}
+                            />
+                          )}
+                        </Modal>
             
 
         </div>
