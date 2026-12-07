@@ -6,6 +6,7 @@ export const ROUTES = {
     ADMIN: {
         DASHBOARD: "/admin/dashboard",
         ACCESS_CONTROL: "/admin/access-control",
+        VIEW_ALL_PERMIT:"/admin/view-all-permit",
     },
     USER:{
         WORKING_PERMIT: "/workingPermit",

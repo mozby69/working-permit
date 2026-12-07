@@ -23,6 +23,12 @@ export const navigation: NavigationItem[] = [
         icon: ClipboardList,
         roles: ["ADMIN"],
     },
+    {
+        title: "View All Permit",
+        href: ROUTES.ADMIN.VIEW_ALL_PERMIT,
+        icon: File,
+        roles: ["ADMIN"],
+    },
     
     {
         title: "Settings",
