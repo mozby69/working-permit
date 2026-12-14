@@ -4,6 +4,7 @@ export const registerUserSchema = z.object({
     email: z.string().email().optional(),
     name: z.string().min(1),
     username: z.string().min(3, "Username must be at least 3 characters"),
+    workerListId: z.number().int().positive().nullable().optional(),
     password: z
         .string()
         .min(8, "Password must be at least 8 characters"),

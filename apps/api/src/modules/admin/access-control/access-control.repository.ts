@@ -116,6 +116,7 @@ export async function findAllUsers(
                     email: true,
                     isActive: true,
                     createdAt: true,
+                    workerListId: true,
 
                     roles: {
                         select: {
@@ -259,6 +260,7 @@ export async function createUser(data: {
   password: string;
   roleIds: number[];
   branchIds?: number[];
+ workerListId?: number | null;
 }) {
   return prisma.$transaction(async (tx) => {
     const branchIds = [...new Set(data.branchIds ?? [])];
@@ -282,6 +284,7 @@ export async function createUser(data: {
         username: data.username,
         email: data.email,
         password: data.password,
+        workerListId: data.workerListId,
         isActive: true,
 
         roles: {
