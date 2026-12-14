@@ -16,6 +16,7 @@ import {
   Loader2,
   MessageSquareText,
   MessageSquareWarning,
+  Timer,
   UserRound,
   UsersRound,
 } from "lucide-react";
@@ -25,6 +26,7 @@ import { DetailField, SectionHeading } from "../../helper/wp.helper";
 import { useApproveWorkingPermit, useCompleteWorkingPermit, useReceiveWorkingPermit } from "../../hooks/useWorkingPermit";
 import AttachmentPreview from "../ui/attachmentPreview";
 import { formatDateTime } from "@/utils/format-date";
+import { getProcessingDuration, TroubleshooterActivityCard } from "./TroubleShooterAct";
 
 
 interface ViewWorkingPermitProps {
@@ -518,7 +520,7 @@ const approverOrder =
 {/* TROUBLESHOOTER REMARKS */}
 <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
   <SectionHeading
-    number="05"
+    number="06"
     title="Troubleshooter Remarks"
     description="Progress updates, explanations, and remarks history."
   />
@@ -594,6 +596,67 @@ const approverOrder =
     </div>
   )}
 </section>
+
+{/* receivedb by and completed by */}
+
+<section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+  <SectionHeading
+    number="07"
+    title="Troubleshooter Activity"
+    description="Track permit receipt and completion details."
+  />
+
+  <div className="mt-5 space-y-4">
+    {/* ACTIVITY CARDS */}
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <TroubleshooterActivityCard
+        type="received"
+        userName={permit.receivedBy?.name}
+        dateTime={permit.receivedAt}
+      />
+
+      <TroubleshooterActivityCard
+        type="completed"
+        userName={permit.completeBy?.name}
+        dateTime={permit.statusAt}
+      />
+    </div>
+
+    {/* TOTAL PROCESSING TIME */}
+    {permit.receivedAt && permit.statusAt && (
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500">
+            <Timer size={20} />
+          </div>
+
+          <div>
+            <p className="text-sm font-semibold text-slate-800">
+              Total Processing Time
+            </p>
+
+            <p className="mt-0.5 text-xs text-slate-500">
+              Elapsed time from receipt to completion.
+            </p>
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-slate-200 bg-white px-4 py-2">
+          <span className="text-lg font-bold tabular-nums text-slate-800">
+            {getProcessingDuration(
+              permit.receivedAt,
+              permit.statusAt
+            )}
+          </span>
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+
+
+
 
 
 

@@ -332,6 +332,19 @@ export async function displayWorkingPermit(params: QueryParamWP) {
         receivedById: true,
         receivedAt: true,
         createdAt:true,
+        receivedBy: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        completeById: true,
+        completeBy: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
         attachments: {
           select: {
             id: true, workingPermitId: true, originalName: true, storedName: true,

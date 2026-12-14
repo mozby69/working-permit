@@ -158,6 +158,21 @@ export const workingPermitResponseSchema = z.object({
   canCompleteTroubleshooter: z.boolean(),
   createdAt: z.string().nullable(),
   //remarkEntries: z.array(workingPermitRemarkSchema),
+  receivedBy: z
+  .object({
+    id: z.number().int(),
+    name: z.string(),
+  })
+  .nullable(),
+  completeById: z.number().int().nullable(),
+
+  completeBy: z
+    .object({
+      id: z.number().int(),
+      name: z.string(),
+    })
+    .nullable(),
+
   canAddRemarks: z.boolean(),
   fromDepartment: z.object({
     id: z.number(),

@@ -14,7 +14,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "WorkSpace",
+    default: "Working Permit",
     template: "%s | WorkSpace",
   },
   description:

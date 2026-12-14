@@ -177,6 +177,19 @@ export async function getWorkingPermitService(params: QueryParamWP) {
       receivedById: permit.receivedById,
       receivedAt: permit.receivedAt?.toISOString() ?? null,
       createdAt: permit.createdAt?.toISOString() ?? null,
+      receivedBy: permit.receivedBy
+        ? {
+            id: permit.receivedBy.id,
+            name: permit.receivedBy.name,
+          }
+        : null,
+      completeById: permit.completeById,
+      completeBy: permit.completeBy
+        ? {
+            id: permit.completeBy.id,
+            name: permit.completeBy.name,
+          }
+        : null,
       approvals: approvals.map(item => ({
         id: item.id,
         sequence: item.sequence,

@@ -369,7 +369,7 @@ export async function receiveWorkingPermitRepo(
 
       data: {
         status: WorkingPermitStatus.IN_PROGRESS,
-        statusAt: now,
+        //statusAt: now,
         receivedById: userId,
         receivedAt: now,
       },
