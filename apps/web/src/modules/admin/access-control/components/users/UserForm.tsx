@@ -37,11 +37,14 @@ import {
   Eye,
   EyeOff,
   CheckCircle2,
+  ClipboardList,
+  ChevronDown,
 } from "lucide-react";
 
 import { UserFormProps } from "../../types/access-control.types";
 
 import { useDepartmentBranches } from "../../hooks/useDepartmentBranches";
+import { useGetWorking } from "../../hooks/useWorking";
 
 
 
@@ -82,6 +85,11 @@ export function UserForm({
     isBranch: true,
   });
 
+const {
+  data: workTypes = [],
+  isLoading: workTypesLoading,
+  isError: workTypesError,
+} = useGetWorking();
 
 
 const {
@@ -90,6 +98,8 @@ const {
   control,
   reset,
   setError,
+  setValue,
+  clearErrors,
   formState: { errors },
 } = useForm<UserFormInput, unknown, FormValues>({
   resolver: zodResolver(userFormSchema),
@@ -101,6 +111,7 @@ const {
     password: "",
     roleIds: [],
     branchIds: [],
+    workerListId: null,
     isActive: true,
   },
 });
@@ -152,6 +163,8 @@ const {
           user.branchAssignments?.map(
             (assignment) => assignment.branchId
           ) ?? [],
+
+        workerListId: user.workerListId ?? null,
         isActive: user.isActive,
       });
 
@@ -165,6 +178,7 @@ const {
       password: "",
       roleIds: [],
       branchIds: [],
+      workerListId: null,
       isActive: true,
     });
   }, [isEdit, user, reset]);
@@ -211,6 +225,12 @@ const submit = (data: FormValues) => {
 
   onCreate?.(parsed.data);
 };
+
+const isTroubleshooter = roles.some(
+  (role) =>
+    role.name === "TROUBLESHOOTER" &&
+    selectedRoleIds.includes(role.id)
+);
 
   return (
     <form
@@ -414,15 +434,27 @@ const submit = (data: FormValues) => {
                         type="checkbox"
                         checked={checked}
                         disabled={isSubmitting}
-                        onChange={(event) => {
-                          field.onChange(
-                            event.target.checked
-                              ? [...current, role.id]
-                              : current.filter(
-                                  (id) => id !== role.id
-                                )
-                          );
-                        }}
+                       onChange={(event) => {
+                        const nextRoleIds = event.target.checked
+                          ? [...current, role.id]
+                          : current.filter((id) => id !== role.id);
+
+                        field.onChange(nextRoleIds);
+
+                        const hasTroubleshooterRole = roles.some(
+                          (item) =>
+                            item.name === "TROUBLESHOOTER" &&
+                            nextRoleIds.includes(item.id)
+                        );
+
+                        if (!hasTroubleshooterRole) {
+                          setValue("workerListId", null, {
+                            shouldDirty: true,
+                          });
+
+                          clearErrors("workerListId");
+                        }
+                      }}
                         className="h-4 w-4 shrink-0 accent-indigo-600"
                       />
 
@@ -452,6 +484,119 @@ const submit = (data: FormValues) => {
             </div>
           )}
         />
+        
+        {/* WORK TYPE ASSIGNMENT */}
+{isTroubleshooter && (
+  <>
+    <div className="border-t border-slate-100" />
+
+    <section className="space-y-4">
+      <SectionHeading
+        icon={<ClipboardList size={18} />}
+        number="03"
+        title="Work Type Assignment"
+        description="Assign the work permit type this troubleshooter will handle."
+        right={
+          <span className="shrink-0 rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
+            Required
+          </span>
+        }
+      />
+
+        <FormField
+          label="Work Permit Type"
+          required
+          error={errors.workerListId?.message}
+        >
+          <Controller
+            name="workerListId"
+            control={control}
+            render={({ field }) => (
+              <div className="relative">
+                <ClipboardList
+                  size={17}
+                  className="
+                    pointer-events-none absolute
+                    left-3.5 top-1/2 -translate-y-1/2
+                    text-slate-400
+                  "
+                />
+
+                <select
+                  id="workTypeId"
+                  name={field.name}
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                  value={field.value ?? ""}
+                  onChange={(event) => {
+                    field.onChange(
+                      event.target.value
+                        ? Number(event.target.value)
+                        : null
+                    );
+                  }}
+                  disabled={
+                    isSubmitting ||
+                    workTypesLoading ||
+                    workTypesError
+                  }
+                  className={`
+                    ${inputClass}
+                    appearance-none pl-10 pr-10
+                    cursor-pointer
+                  `}
+                >
+                  <option value="">
+                    {workTypesLoading
+                      ? "Loading work types..."
+                      : workTypesError
+                        ? "Failed to load work types"
+                        : "Select work permit type"}
+                  </option>
+
+                  {workTypes.map((workType) => (
+                    <option
+                      key={workType.id}
+                      value={workType.id}
+                    >
+                      {workType.workerName}
+                    </option>
+                  ))}
+                </select>
+
+                <ChevronDown
+                  size={17}
+                  className="
+                    pointer-events-none absolute
+                    right-3.5 top-1/2 -translate-y-1/2
+                    text-slate-400
+                  "
+                />
+              </div>
+            )}
+          />
+        </FormField>
+
+        <div
+          className="
+            flex items-start gap-2 rounded-xl
+            border border-indigo-100
+            bg-indigo-50/50 px-4 py-3
+          "
+        >
+          <Info
+            size={16}
+            className="mt-0.5 shrink-0 text-indigo-500"
+          />
+
+          <p className="text-xs leading-relaxed text-indigo-700">
+            The troubleshooter will only receive working
+            permits belonging to the assigned work type.
+          </p>
+        </div>
+      </section>
+    </>
+  )}
 
         <FieldMessage
           message={errors.roleIds?.message}

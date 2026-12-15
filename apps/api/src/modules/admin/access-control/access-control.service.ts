@@ -32,6 +32,7 @@ export async function createUser(
         password,
         roleIds,
         branchIds = [],
+        workerListId= null,
     } = params;
 
     const duplicate =
@@ -59,6 +60,7 @@ export async function createUser(
             password: hashedPassword,
             roleIds,
             branchIds,
+            workerListId
         });
 
     return mapUser(user);

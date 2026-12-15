@@ -10,7 +10,7 @@ export function mapUser(user: any): User {
             id: entry.role.id,
             name: entry.role.name,
             description: entry.role.description,
-
+            workerListId: entry.workerListId,
             permissions:
                 entry.role.permissions?.map(
                     (item: any): Permission => ({
@@ -53,6 +53,7 @@ export function mapUser(user: any): User {
         username: user.username,
         email: user.email,
         isActive: user.isActive,
+        workerListId: user.workerListId,
         roles,
         permissions: Array.from(
             permissionMap.values()

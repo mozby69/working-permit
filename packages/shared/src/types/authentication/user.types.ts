@@ -6,6 +6,7 @@ export interface User {
     email: string;
     username: string;
     isActive: boolean;
+    workerListId: number;
     roles: Role[];
     permissions: Permission[];
     branchAssignments?: UserBranchAssignment[];

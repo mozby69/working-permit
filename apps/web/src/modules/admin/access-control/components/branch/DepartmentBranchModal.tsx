@@ -68,6 +68,10 @@ function DepartmentBranchForm({
     editing?.checkerId ?? null
   );
 
+    const [checkerId2, setCheckerId2] = useState<number | null>(
+    editing?.checkerId2 ?? null
+  );
+
   const [errors, setErrors] = useState<
     Record<string, string>
   >({});
@@ -114,6 +118,19 @@ function DepartmentBranchForm({
     });
   }
 
+    function handleCheckerChange2(id: number | null) {
+    setCheckerId2(id);
+
+    setErrors((previous) => {
+      if (!previous.checkerId2) return previous;
+
+      const next = { ...previous };
+      delete next.checkerId2;
+      return next;
+    });
+  }
+
+
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>
   ) {
@@ -125,6 +142,7 @@ function DepartmentBranchForm({
       entityName: name.trim(),
       isBranch: editing?.isBranch ?? isBranch,
       checkerId,
+      checkerId2
     });
 
     if (!parsed.success) {
@@ -273,6 +291,37 @@ function DepartmentBranchForm({
                 {typeLabel.toLowerCase()}.
               </p>
             </div>
+
+                {/* CHECKER SELECT  2*/}
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-700">
+                Assigned Checker 2
+                <span className="ml-2 text-xs font-normal text-slate-400">
+                  Optional
+                </span>
+              </label>
+
+              <UserCheckerSelect
+                value={checkerId2}
+                onChange={handleCheckerChange2}
+                selectedUser={selectedChecker}
+                disabled={pending}
+              />
+
+              {errors.checkerId2 && (
+                <p className="mt-1.5 text-xs text-red-600">
+                  {errors.checkerId2}
+                </p>
+              )}
+
+              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                Search and select the user responsible
+                for checking requests from this{" "}
+                {typeLabel.toLowerCase()}.
+              </p>
+            </div>
+            
+            
           </div>
 
           {/* FOOTER */}
