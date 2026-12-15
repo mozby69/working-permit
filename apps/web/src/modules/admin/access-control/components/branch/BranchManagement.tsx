@@ -315,7 +315,7 @@ export function BranchDepartmentManagement() {
                         {item.isBranch
                           ? "Branch"
                           : "Department"}
-                      </span>
+                      </span> 
                     </td>
 
                     {/* CHECKER */}
