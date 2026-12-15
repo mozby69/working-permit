@@ -19,6 +19,14 @@ export async function getAllDepartmentBranches(
                 isActive: true
             },
         },
+        checker2: {
+          select: {
+            id: true,
+            name: true,
+            username: true,
+            isActive: true,
+          }
+        }
     },
     orderBy: {
       entityName: "asc",
@@ -61,6 +69,14 @@ export async function getPaginationDepartmentBranches(
             isActive: true,
           },
         },
+         checker2: {
+          select: {
+            id: true,
+            name: true,
+            username: true,
+            isActive: true,
+          }
+        }
       },
       orderBy: [
         { entityName: "asc" },
@@ -114,7 +130,8 @@ export async function createDepartmentBranchRepo(
         data: {
             entityName: data.entityName,
             isBranch: data.isBranch,
-            checkerId: data.checkerId
+            checkerId: data.checkerId,
+            checkerId2: data.checkerId2,
         },
     });
 }

@@ -260,7 +260,7 @@ export async function createUser(data: {
   password: string;
   roleIds: number[];
   branchIds?: number[];
- workerListId?: number | null;
+  workerListId?: number | null;
 }) {
   return prisma.$transaction(async (tx) => {
     const branchIds = [...new Set(data.branchIds ?? [])];
@@ -350,6 +350,7 @@ export async function updateUser(
     isActive?: boolean;
     roleIds?: number[];
     branchIds?: number[];
+    workerListId?: number | null;
   }
 ) {
   return prisma.$transaction(async (tx) => {
@@ -384,6 +385,10 @@ export async function updateUser(
 
         ...(data.email !== undefined && {
           email: data.email,
+        }),
+
+        ...(data.workerListId !== undefined && {
+          workerListId: data.workerListId,
         }),
 
         ...(data.password !== undefined &&

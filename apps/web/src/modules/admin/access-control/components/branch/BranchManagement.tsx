@@ -229,6 +229,9 @@ export function BranchDepartmentManagement() {
                   Assigned Checker
                 </th>
                 <th className="px-5 py-3 font-semibold">
+                  Assigned Checker 2
+                </th>
+                <th className="px-5 py-3 font-semibold">
                   Created
                 </th>
                 <th className="px-5 py-3 text-right font-semibold">
@@ -320,6 +323,14 @@ export function BranchDepartmentManagement() {
                       {item.checker?.name ??
                         (item.checkerId != null
                           ? `User #${item.checkerId}`
+                          : "Not assigned")}
+                    </td>
+
+                      {/* CHECKER 2 */}
+                    <td className="px-5 py-4 text-slate-600">
+                      {item.checker2?.name ??
+                        (item.checkerId2 != null
+                          ? `User #${item.checkerId2}`
                           : "Not assigned")}
                     </td>
 
