@@ -316,31 +316,30 @@ export async function displayWorkingPermit(params: QueryParamWP) {
     // ==========================================
     // HIDE PREVIOUS COMPLETED AND REJECTED PERMITS
     // ==========================================
-
-    const completedVisibilityWhere: Prisma.WorkingPermitWhereInput =
-      date
-        ? {}
-        : {
-            OR: [
-              {
-                status: {
-                  notIn: [
-                    WorkingPermitStatus.COMPLETED,
-                    WorkingPermitStatus.REJECTED,
-                  ],
-                },
-              },
-              {
-                status: {
-                  in: [
-                    WorkingPermitStatus.COMPLETED,
-                    WorkingPermitStatus.REJECTED,
-                  ],
-                },
-                date: getDate(),
-              },
-            ],
-          };
+const completedVisibilityWhere: Prisma.WorkingPermitWhereInput =
+  roles.includes("ADMIN") || date
+    ? {}
+    : {
+        OR: [
+          {
+            status: {
+              notIn: [
+                WorkingPermitStatus.COMPLETED,
+                WorkingPermitStatus.REJECTED,
+              ],
+            },
+          },
+          {
+            status: {
+              in: [
+                WorkingPermitStatus.COMPLETED,
+                WorkingPermitStatus.REJECTED,
+              ],
+            },
+            date: getDate(),
+          },
+        ],
+      };
 
 
   const where: Prisma.WorkingPermitWhereInput = { AND: [visibilityWhere, searchWhere, filterWhere,completedVisibilityWhere] };
