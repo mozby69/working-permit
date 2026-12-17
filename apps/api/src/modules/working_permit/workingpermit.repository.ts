@@ -312,7 +312,38 @@ export async function displayWorkingPermit(params: QueryParamWP) {
     };
 
 
-  const where: Prisma.WorkingPermitWhereInput = { AND: [visibilityWhere, searchWhere, filterWhere] };
+
+    // ==========================================
+    // HIDE PREVIOUS COMPLETED AND REJECTED PERMITS
+    // ==========================================
+
+    const completedVisibilityWhere: Prisma.WorkingPermitWhereInput =
+      date
+        ? {}
+        : {
+            OR: [
+              {
+                status: {
+                  notIn: [
+                    WorkingPermitStatus.COMPLETED,
+                    WorkingPermitStatus.REJECTED,
+                  ],
+                },
+              },
+              {
+                status: {
+                  in: [
+                    WorkingPermitStatus.COMPLETED,
+                    WorkingPermitStatus.REJECTED,
+                  ],
+                },
+                date: getDate(),
+              },
+            ],
+          };
+
+
+  const where: Prisma.WorkingPermitWhereInput = { AND: [visibilityWhere, searchWhere, filterWhere,completedVisibilityWhere] };
 
   const [wp_data, total] = await prisma.$transaction([
     prisma.workingPermit.findMany({
